@@ -1,64 +1,129 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>clearWattson IoT Water Monitor</title>
-  <style>
-    :root { --accent: #2da44e; --ink: #1f2328; --muted: #59636e; --bg: #f6f8fa; --line: #d0d7de; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
-    header { padding: 56px 24px 40px; background: linear-gradient(135deg, #ffffff 0%, #eef4ff 100%); border-bottom: 1px solid var(--line); }
-    main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 56px; }
-    .hero { max-width: 1040px; margin: 0 auto; }
-    .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: 0; text-transform: uppercase; font-size: 13px; }
-    h1 { font-size: clamp(34px, 7vw, 72px); line-height: 0.95; margin: 10px 0 18px; letter-spacing: 0; }
-    .tagline { max-width: 760px; color: var(--muted); font-size: 20px; line-height: 1.5; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
-    a.button { color: #fff; background: var(--accent); padding: 12px 16px; text-decoration: none; border-radius: 8px; font-weight: 700; }
-    a.secondary { color: var(--accent); background: #fff; border: 1px solid var(--line); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-    section, .widget { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
-    section h2, .widget h2 { margin: 0 0 10px; font-size: 20px; }
-    section p, .widget p { color: var(--muted); line-height: 1.55; }
-    .widget { margin-top: 18px; }
-    .score-grid, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-    button, input, select { font: inherit; }
-    button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 11px; cursor: pointer; }
-    input, select { width: 100%; margin: 8px 0 16px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); }
-    .cards div { border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: #f6f8fa; font-weight: 700; }
-    .artifact { position: relative; height: 240px; border-radius: 8px; background: radial-gradient(circle at center, #fff, #eef4ff); border: 1px solid var(--line); overflow: hidden; }
-    .artifact span { position: absolute; width: 120px; height: 92px; border: 3px solid var(--accent); border-radius: 42% 58% 46% 54%; opacity: .82; }
-    .artifact span:nth-child(1) { left: 28%; top: 34%; transform: rotate(-12deg); }
-    .artifact span:nth-child(2) { left: 42%; top: 28%; transform: rotate(21deg); }
-    .artifact span:nth-child(3) { left: 36%; top: 48%; transform: rotate(6deg); }
-    pre { overflow: auto; background: #0d1117; color: #e6edf3; padding: 16px; border-radius: 8px; }
-    .terminal { background: #0d1117; color: #7ee787; }
-    .terminal p { color: #7ee787; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-    footer { color: var(--muted); font-size: 13px; margin-top: 28px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clearWattson: is it the water or the sensor?</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --bg:#f6f8fa; --card:#fff; --accent:#0969da; --bad:#cf222e; --warn:#bf8700; --ok:#1a7f37; --fault:#8250df; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:30px 20px 22px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  h1 { font-size:clamp(24px,4vw,34px); line-height:1.15; margin:0 0 10px; }
+  .lede { color:var(--muted); max-width:840px; margin:0; font-size:16px; }
+  .lede b { color:var(--ink); }
+  main { padding:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:18px; }
+  h2 { font-size:18px; margin:0 0 6px; }
+  .note { font-size:13px; color:var(--muted); }
+  canvas { width:100%; height:300px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  button, select { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; color:var(--ink); }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+  .stats div { border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .big { font-size:28px; font-weight:700; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; }
+  th { color:var(--muted); font-weight:600; }
+  .k-contamination { color:var(--bad); font-weight:600; } .k-sensor { color:var(--fault); font-weight:600; } .k-maintenance { color:var(--warn); font-weight:600; }
+  .legend span { display:inline-block; margin-right:12px; font-size:12px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-2px; margin-right:4px; }
+  code { background:#eaeef2; padding:1px 5px; border-radius:4px; font-size:13px; }
+  .log { max-height:240px; overflow:auto; }
+</style>
 </head>
 <body>
-  <header>
-    <div class="hero">
-      <div class="eyebrow">Live project surface</div>
-      <h1>clearWattson IoT Water Monitor</h1>
-      <p class="tagline">Smart water-quality monitoring with sensor code, MQTT/cloud backend, ML prediction, and SMS alerts.</p>
-      <div class="actions">
-        <a class="button" href="https://github.com/Siddhantdamre/clearWattson">View repository</a>
-        <a class="button secondary" href="https://github.com/Siddhantdamre">GitHub profile</a>
-      </div>
-    </div>
-  </header>
-  <main>
-    <div class="grid"><section><h2>Novelty</h2><p>Bridges embedded sensing, backend transport, prediction, and alerting in one prototype.</p></section>
-<section><h2>Demo</h2><p>Watch a mock sensor stream update quality state and alert status.</p></section>
-<section><h2>Next Upgrade</h2><p>Publish real sensor traces and architecture diagrams.</p></section></div>
-    
-        <div class="widget"><h2>Mock Sensor Feed</h2><div class="cards"><div>pH sensor: stable</div><div>MQTT: connected</div><div>SMS alert: armed</div></div></div>
-    <footer>Generated demo surface on 2026-05-14. Replace this with the full deployed app as the project matures.</footer>
-  </main>
+<header><div class="wrap">
+  <h1>Is it the water, or the sensor?</h1>
+  <p class="lede">A cheap pH probe fails in ways that look like contamination: an ageing electrode drifts, a loose cable reads 0, a hung ADC freezes, a glitch spikes. The repo's own firmware also misreads pH for 40 readings after every boot.
+  Over 20 simulated weeks, <b>alerting whenever a reading leaves the 6.5–8.5 band sent <span id="hTh">43</span> false "contaminated" texts a week. A fault-aware policy sent <span id="hFa">1</span></b>. Both caught every real contamination event; the fault-aware one is about 4 minutes slower (median).</p>
+</div></header>
+<main class="wrap">
+<section class="card">
+  <h2>One simulated week</h2>
+  <div class="row">
+    <label class="note">Seed <select id="seed"></select></label>
+    <label class="note">Policy <select id="policy"><option value="faultAware">fault-aware</option><option value="threshold">threshold (6.5–8.5, turbidity &gt; 5 NTU)</option></select></label>
+    <span class="note" id="summary"></span>
+  </div>
+  <canvas id="chart" width="1100" height="300" aria-label="pH over one week"></canvas>
+  <div class="legend note" style="margin-top:6px">
+    <span><i class="sw" style="background:#0969da"></i>measured pH</span>
+    <span><i class="sw" style="background:#9a6700;opacity:.5"></i>turbidity (right axis)</span>
+    <span><i class="sw" style="background:#ffebe9"></i>real contamination</span>
+    <span><i class="sw" style="background:#fbefff"></i>sensor fault (water fine)</span>
+    <span>▼ alert: <b class="k-contamination">contamination</b> · <b class="k-sensor">sensor</b> · <b class="k-maintenance">recalibrate</b></span>
+  </div>
+  <div class="log" style="margin-top:10px"><table id="alerts"></table></div>
+</section>
+
+<section class="card">
+  <h2>Benchmark: 20 simulated weeks</h2>
+  <div class="stats" id="stats"></div>
+  <div id="bench" style="overflow:auto;margin-top:12px"></div>
+  <p class="note">Reproduce with <code>npm run bench</code>. The water and fault models are mine (<code>docs/engine.mjs</code>). The numbers show how the policies differ on these failure modes, not how a real deployment will perform.</p>
+</section>
+
+<section class="card">
+  <h2>The firmware bug</h2>
+  <p class="note"><code>phsensor.ino</code> averages a 40-slot buffer that starts full of zeros, and divides by 40 from the first reading. After a power cycle it reports about k/40 of the true pH on reading k. Below 6.5 for the first ~36 readings, that is a "contamination" alarm on every reboot. Fixed on this branch (average only the filled slots; keep the fraction).</p>
+  <canvas id="boot" width="1100" height="160" style="height:160px" aria-label="boot readings"></canvas>
+</section>
+</main>
+<script type="module">
+import { simulate, thresholdPolicy, faultAwarePolicy, firmwareOriginal, firmwareFixed, phToAdc, SAFE_PH, MIN_PER_DAY } from './engine.mjs';
+const $ = id => document.getElementById(id);
+$('seed').innerHTML = Array.from({ length: 20 }, (_, i) => `<option>${i + 1}</option>`).join('');
+const KIND_COLOR = { contamination: '#cf222e', sensor: '#8250df', maintenance: '#bf8700' };
+
+function draw() {
+  const s = simulate(+$('seed').value);
+  const alerts = ($('policy').value === 'threshold' ? thresholdPolicy : faultAwarePolicy)(s);
+  const cv = $('chart'), c = cv.getContext('2d'), W = cv.width, H = cv.height, L = 40, R = 40, T = 22, B = 22;
+  const x = t => L + (W - L - R) * t / s.N, y = ph => T + (H - T - B) * (1 - ph / 14), yt = v => T + (H - T - B) * (1 - Math.min(v, 25) / 25);
+  c.clearRect(0, 0, W, H);
+  for (const e of s.events) { c.fillStyle = '#ffebe9'; c.fillRect(x(e.start), T, Math.max(2, x(e.end) - x(e.start)), H - T - B); }
+  for (const f of s.faults) { c.fillStyle = '#fbefff'; c.fillRect(x(f.start), T, Math.max(2, x(f.end) - x(f.start)), H - T - B); }
+  c.fillStyle = 'rgba(26,127,55,.07)'; c.fillRect(L, y(SAFE_PH[1]), W - L - R, y(SAFE_PH[0]) - y(SAFE_PH[1]));
+  c.strokeStyle = '#d0d7de'; c.fillStyle = '#59636e'; c.font = '11px sans-serif';
+  for (let p = 0; p <= 14; p += 2) { c.beginPath(); c.moveTo(L, y(p)); c.lineTo(W - R, y(p)); c.stroke(); c.fillText(p, 18, y(p) + 4); }
+  for (let d = 0; d <= 7; d++) c.fillText(`day ${d}`, x(d * MIN_PER_DAY) - 12, H - 6);
+  c.fillText('pH', 8, 14); c.fillText('NTU', W - 34, 14);
+  c.strokeStyle = 'rgba(154,103,0,.5)'; c.beginPath(); for (let t = 0; t < s.N; t += 2) c[t ? 'lineTo' : 'moveTo'](x(t), yt(s.turbidity[t])); c.stroke();
+  c.strokeStyle = '#0969da'; c.lineWidth = 1.2; c.beginPath(); for (let t = 0; t < s.N; t++) c[t ? 'lineTo' : 'moveTo'](x(t), y(s.measuredPh[t])); c.stroke(); c.lineWidth = 1;
+  for (const a of alerts) { c.fillStyle = KIND_COLOR[a.kind]; c.beginPath(); c.moveTo(x(a.t) - 5, 4); c.lineTo(x(a.t) + 5, 4); c.lineTo(x(a.t), 14); c.fill(); }
+  const fmt = t => `day ${Math.floor(t / MIN_PER_DAY)} ${String(Math.floor((t % MIN_PER_DAY) / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+  const truth = t => s.contam[t] ? 'real contamination' : s.fault[t] ? `sensor fault: ${s.fault[t]}` : 'normal water';
+  const counts = { contamination: 0, sensor: 0, maintenance: 0 }; let falseC = 0;
+  for (const a of alerts) { counts[a.kind]++; if (a.kind === 'contamination' && !s.events.some(e => a.t >= e.start && a.t <= e.end + 30)) falseC++; }
+  $('summary').textContent = `${counts.contamination} contamination texts (${falseC} false), ${counts.sensor} sensor-fault, ${counts.maintenance} recalibration`;
+  $('alerts').innerHTML = '<tr><th>time</th><th>alert</th><th>reason</th><th>what was really happening</th></tr>' +
+    alerts.map(a => `<tr><td>${fmt(a.t)}</td><td class="k-${a.kind}">${a.kind === 'maintenance' ? 'recalibrate' : a.kind}</td><td>${a.reason}</td><td>${truth(a.t)}</td></tr>`).join('');
+}
+$('seed').onchange = draw; $('policy').onchange = draw; draw();
+
+// boot artefact chart
+(() => {
+  const adc = Array(60).fill(phToAdc(7.2)), o = firmwareOriginal(adc), f = firmwareFixed(adc);
+  const cv = $('boot'), c = cv.getContext('2d'), W = cv.width, H = cv.height, L = 40, x = i => L + (W - L - 20) * i / 59, y = p => 10 + (H - 30) * (1 - p / 8);
+  c.fillStyle = 'rgba(207,34,46,.07)'; c.fillRect(L, y(6.5), W - L - 20, y(0) - y(6.5));
+  c.fillStyle = '#59636e'; c.font = '11px sans-serif'; c.fillText('below 6.5: alarm', L + 6, y(1)); c.fillText('readings after power-on →', W - 170, H - 4);
+  for (const [arr, col, lab] of [[o, '#cf222e', 'original firmware'], [f, '#1a7f37', 'fixed']]) {
+    c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); arr.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](x(i), y(v))); c.stroke();
+    c.fillStyle = col; c.fillText(lab, x(arr === o ? 12 : 45), y(arr[arr === o ? 12 : 45]) - 6);
+  }
+})();
+
+fetch('results/bench.json').then(r => r.json()).then(b => {
+  const th = b.policies.threshold, fa = b.policies.faultAware;
+  $('hTh').textContent = th.falseContaminationAlertsPerWeek.toFixed(0); $('hFa').textContent = fa.falseContaminationAlertsPerWeek.toFixed(0);
+  $('stats').innerHTML = `<div><div class="big">${th.falseContaminationAlertsPerWeek.toFixed(1)} → ${fa.falseContaminationAlertsPerWeek.toFixed(1)}</div>false "contaminated" texts per week</div>
+    <div><div class="big">${th.detected}/${th.events} vs ${fa.detected}/${fa.events}</div>real events caught (threshold vs fault-aware)</div>
+    <div><div class="big">${th.medianDelayMin} → ${fa.medianDelayMin} min</div>median time to the first alert (max ${th.maxDelayMin} → ${fa.maxDelayMin})</div>`;
+  const row = (n, a) => `<tr><td>${n}</td><td>${a.falseContaminationAlerts}</td><td>${Object.entries(a.falseCauses).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}</td><td>${a.sensorAlerts}</td><td>${a.maintenanceAlerts}</td></tr>`;
+  $('bench').innerHTML = `<table><tr><th>policy</th><th>false contamination texts (20 weeks)</th><th>active fault when they fired</th><th>sensor-fault alerts</th><th>recalibration reminders</th></tr>${row('threshold', th)}${row('fault-aware', fa)}</table>`;
+}).catch(() => { $('stats').innerHTML = '<p class="note">Open over http (<code>npm run demo</code>) to load the benchmark.</p>'; });
+</script>
 </body>
 </html>
