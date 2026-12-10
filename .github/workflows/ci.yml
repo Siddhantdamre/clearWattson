@@ -1,0 +1,40 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - name: Benchmark reproduces the committed result
+        run: npm run bench && git diff --exit-code docs/results/bench.json
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python policy matches the JS policy alert-for-alert
+        run: node bench/parity.mjs && python alerts.py --parity docs/results/parity_stream.json
+      - run: pip install flask
+      - name: Backend smoke test
+        run: |
+          python - <<'PY'
+          from cloudbackend import app
+          c = app.test_client()
+          assert c.post('/sensor_data', json={'ph': 7.2, 'turbidity': 0.5}).get_json()['alert'] is None
+          assert c.post('/sensor_data', json={'ph': 0, 'turbidity': 0.5}).get_json()['alert']['kind'] == 'sensor'
+          PY
+      - run: python -m py_compile *.py
