@@ -1,15 +1,14 @@
-from sklearn.ensemble import RandomForestClassifier
-import numpy as np
+"""Water-quality decision for one reading stream.
 
-# Example training data (replace with real sensor data)
-X_train = np.array([[6.8, 1.2], [7.2, 0.9], [6.5, 1.5]])  # pH and turbidity
-y_train = np.array([0, 0, 1])  # 0: Safe, 1: Contaminated
+The old version trained a RandomForest on three hand-typed rows and printed a prediction:
+three rows cannot train a classifier, and a forest cannot tell a drifting probe from dirty
+water. Until labelled field data exists, the decision is the rule-based, fault-aware policy
+in alerts.py (measured in docs/results/bench.json).
+"""
+from alerts import fault_aware_policy
 
-# Train model
-model = RandomForestClassifier()
-model.fit(X_train, y_train)
-
-# Predict contamination for new data
-new_data = np.array([[7.1, 1.0]])  # New sensor readings
-prediction = model.predict(new_data)
-print(f"Prediction: {'Contaminated' if prediction[0] else 'Safe'}")
+if __name__ == "__main__":
+    ph = [7.2 + 0.01 * (i % 3) for i in range(30)] + [5.4 + 0.01 * (i % 3) for i in range(30)]  # a sudden drop
+    turbidity = [0.5] * 30 + [8.0] * 30  # with dirty water
+    for t, kind, reason in fault_aware_policy(ph, turbidity):
+        print(t, kind, reason)
