@@ -1,37 +1,39 @@
-#define SensorPin A0  // Pin connected to pH sensor
-#define Offset 0.00   // Calibration offset for the pH sensor (adjust after calibration)
-#define SamplingInterval 20  // Time between measurements in milliseconds
-#define ArrayLength 40  // Number of readings to average
+#define SensorPin A0         // Pin connected to the pH sensor
+#define Offset 0.00          // Calibration offset (adjust after a two-point buffer calibration)
+#define SamplingInterval 1000 // ms between readings (the old 20 ms constant was masked by delay(1000))
+#define ArrayLength 40       // Number of readings in the moving average
 
-int pHArray[ArrayLength];   // Store readings from the sensor
+// Fix (2026-12-10): the buffer starts empty and only the filled slots are averaged.
+// Before, it started as 40 zeros and was always divided by 40, so for the first ~36 readings
+// after every power-on the reported pH was about k/40 of the true value: a false
+// "contaminated" alarm on every reboot. The average is also kept as a float now
+// (integer division threw away the fraction). See docs/engine.mjs firmwareOriginal/firmwareFixed.
+
+int pHArray[ArrayLength];
 int pHArrayIndex = 0;
+int pHCount = 0;             // how many slots hold a real reading
 
 void setup() {
-  Serial.begin(9600);  // Start the serial communication
+  Serial.begin(9600);
   pinMode(SensorPin, INPUT);
 }
 
-void loop() {
-  static unsigned long samplingTime = millis();
-  if (millis() - samplingTime > SamplingInterval) {
-    samplingTime = millis();
-    pHArray[pHArrayIndex++] = analogRead(SensorPin);  // Read sensor value
-    if (pHArrayIndex == ArrayLength) pHArrayIndex = 0;  // Reset index
-    float voltage = averageAnalogRead() * 5.0 / 1024;   // Convert analog reading to voltage
-    float pHValue = 3.5 * voltage + Offset;  // Conversion formula for pH value
+float averageAnalogRead() {
+  long sum = 0;
+  for (int i = 0; i < pHCount; i++) sum += pHArray[i];
+  return pHCount ? (float)sum / pHCount : 0.0;
+}
 
+void loop() {
+  static unsigned long samplingTime = 0;
+  if (millis() - samplingTime >= SamplingInterval) {
+    samplingTime = millis();
+    pHArray[pHArrayIndex++] = analogRead(SensorPin);
+    if (pHArrayIndex == ArrayLength) pHArrayIndex = 0;
+    if (pHCount < ArrayLength) pHCount++;
+    float voltage = averageAnalogRead() * 5.0 / 1024;
+    float pHValue = 3.5 * voltage + Offset;
     Serial.print("pH Value: ");
     Serial.println(pHValue);
   }
-
-  delay(1000);  // Delay for readability
-}
-
-// Function to average sensor readings
-int averageAnalogRead() {
-  int sum = 0;
-  for (int i = 0; i < ArrayLength; i++) {
-    sum += pHArray[i];
-  }
-  return sum / ArrayLength;
 }
