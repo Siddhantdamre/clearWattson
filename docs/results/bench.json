@@ -1,0 +1,41 @@
+{
+ "config": {
+  "seeds": 20,
+  "daysPerSeed": 7,
+  "sampleEveryMinutes": 1,
+  "contaminationEventsPerSeed": 2,
+  "episodesThatCouldNotBePlaced": 2
+ },
+ "policies": {
+  "threshold": {
+   "events": 40,
+   "detected": 40,
+   "falseContaminationAlerts": 860,
+   "falseCauses": {
+    "dropout": 29,
+    "drift": 565,
+    "reboot": 40,
+    "spike": 120,
+    "stuck": 106
+   },
+   "sensorAlerts": 0,
+   "maintenanceAlerts": 0,
+   "medianDelayMin": 5,
+   "maxDelayMin": 10,
+   "falseContaminationAlertsPerWeek": 43
+  },
+  "faultAware": {
+   "events": 40,
+   "detected": 40,
+   "falseContaminationAlerts": 20,
+   "falseCauses": {
+    "stuck": 20
+   },
+   "sensorAlerts": 79,
+   "maintenanceAlerts": 30,
+   "medianDelayMin": 9,
+   "maxDelayMin": 14,
+   "falseContaminationAlertsPerWeek": 1
+  }
+ }
+}

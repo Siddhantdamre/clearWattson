@@ -1,0 +1,14 @@
+{
+  "name": "clearwattson",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Water-quality monitor: tells sensor faults from contamination before sending an SMS. Dependency-free simulator and policies.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "bench": "node bench/run.mjs",
+    "demo": "node bench/serve.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
